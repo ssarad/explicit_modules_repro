@@ -1,0 +1,5 @@
+try-import %workspace%/xcode.bazelrc
+
+build --features=swift.emit_c_module --host_features=swift.emit_c_module
+build --features=swift.use_c_modules --host_features=swift.use_c_modules
+build --platforms=@build_bazel_apple_support//platforms:ios_sim_arm64

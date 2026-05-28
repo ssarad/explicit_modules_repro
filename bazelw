@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+
+readonly bazelisk_version="1.26.0"
+readonly bazelisk_sha="a8c966e9ae6983b1e1c0116313ff523a862076d81b20add23da825b58610c1b3"
+readonly bazelisk_url="https://github.com/bazelbuild/bazelisk/releases/download/v${bazelisk_version}/bazelisk-darwin"
+script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly bazelisk_executable="${script_root}/.bazelisk"
+
+if [[ ! -x "${bazelisk_executable}" ]]; then
+  echo "Installing bazelisk..." >&2
+  curl --fail --location --retry 3 --output "${bazelisk_executable}" "${bazelisk_url}"
+  if echo "${bazelisk_sha}  ${bazelisk_executable}" | shasum --check --status; then
+    chmod +x "${bazelisk_executable}"
+  else
+    rm -f "${bazelisk_executable}"
+    echo "SHA mismatch for bazelisk download" >&2
+    exit 1
+  fi
+fi
+
+"${bazelisk_executable}" "$@"

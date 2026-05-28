@@ -1,0 +1,21 @@
+module(name = "repro")
+
+bazel_dep(
+    name = "rules_swift",
+    version = "3.6.1",
+    repo_name = "build_bazel_rules_swift",
+)
+git_override(
+    module_name = "rules_swift",
+    commit = "f9f6fc9e308a18bfb2ea4797fea6c52fe134b980",
+    remote = "https://github.com/bazelbuild/rules_swift.git",
+)
+
+system_sdk = use_extension("@build_bazel_rules_swift//swift:extensions.bzl", "system_sdk")
+use_repo(system_sdk, "system_sdk")
+
+bazel_dep(
+    name = "apple_support",
+    version = "2.0.0",
+    repo_name = "build_bazel_apple_support",
+)

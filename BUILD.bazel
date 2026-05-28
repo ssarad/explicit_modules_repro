@@ -1,0 +1,7 @@
+load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library")
+
+swift_library(
+    name = "Hello",
+    srcs = ["Hello.swift"],
+    module_name = "Hello",
+)

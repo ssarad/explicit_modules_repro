@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ -z ${BAZELISK_SKIP_WRAPPER:-} ]]; then
+  echo "Bazelisk executable not found. Please install bazelisk using: brew install bazelisk"
+  exit 1
+fi
+
+script_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+workspace_root="$(cd "${script_root}/.." && pwd)"
+
+xcode_path=$(xcode-select -p)
+xcode_path=${xcode_path// /\\ }
+xcode_version=$(xcodebuild -version | tail -1 | cut -d" " -f3)
+
+cat > "${workspace_root}/xcode.bazelrc" <<EOF
+build --xcode_version=${xcode_version}
+build --repo_env=XCODE_VERSION=${xcode_version}
+build --repo_env=DEVELOPER_DIR="${xcode_path}"
+startup --host_jvm_args=-Xdock:name="${xcode_path}"
+EOF
+
+exit_code=0
+env -i \
+  "PATH=/usr/bin:/bin:/opt/homebrew/bin" \
+  "HOME=$HOME" \
+  "USER=${USER:-root}" \
+  "DEVELOPER_DIR=$(xcode-select -p)" \
+  "$BAZEL_REAL" \
+  "$@" || exit_code=$?
+
+exit $exit_code
